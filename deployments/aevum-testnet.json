@@ -1,0 +1,52 @@
+{
+  "network": "QDay Aevum Testnet",
+  "chainId": 44005,
+  "explorer": "https://explorer-test.qday.info",
+  "deployedAt": "2026-12-02",
+  "sourceCommit": "f01300c",
+  "contracts": {
+    "Keyturn": "0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0",
+    "KeyturnReceipt": "0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa",
+    "tUSD8": "0x456569838f1d43009A91ebA4263147Afd7233483"
+  },
+  "verifiedOnExplorer": true,
+  "parameters": {
+    "revealWindowSeconds": 600,
+    "disputeWindowSeconds": 600,
+    "bondCooldownSeconds": 1800,
+    "feeBps": 100,
+    "feeRecipient": "0x255fBf7FEB31efAeD983b9D1E7e86c0c11a669c4"
+  },
+  "deployTransactions": {
+    "KeyturnReceipt": "0x15a7981d0f05031c50a783a044521f9b66b2ba8932be8f98c0055d700a6928bf",
+    "Keyturn": "0x30fb3a1ff1372a081c91121d6365d529f6f3ec0b4abab300c64a28b42604f7c1",
+    "bind": "0x6ffd21598f6719c23bff837d9cc99f5277566a6078ba192479b72a5dbd49d350"
+  },
+  "demo": {
+    "product": "demo/aevum-blocks-sample.csv (original dataset, 3,248 bytes, 4 chunks)",
+    "listingId": 1,
+    "contentRoot": "0x77f6dbcb6ee7d4bffb636360f412ad7475104c7de7a1bcbda91e4e29e635f978",
+    "seller": "0xB7f1BC56D14C5585C74f7A70bF40Cb075d1dd38A",
+    "buyer": "0x5A497ddc9523DF9aDbE289CBCB2172f6b98D9137",
+    "note": "Seller and buyer are our own test accounts. The cheating sale is our own account testing our own contract.",
+    "setup": {
+      "approve": "0xcf2d58c182dc39f9b2487f91ca4b2ad727c0c8aa1c3465b2792059fdecb3886f",
+      "depositBond": "0x50393e95a538a0748d0850a979859829e050c83a46fa3baa3e2f01a9c4234231",
+      "createListing": "0x79205012ba308544488c2dc89c7311a44a6c51de444a2730d151293d7b0771c0"
+    },
+    "honestSale_order1": {
+      "approve": "0xb9bda6fa1649baf4754d4a8c1b4b9c3ee2659b4bb83030b1340be5f9a22e5e1f",
+      "pay": "0xd3415267737508561f4445a206857316644fd515fc1946b9fa1c21c96177962e",
+      "revealKey": "0x77d5bc92075304e053acfc1683272839f0c13e01c9dbe1d95b7b04c9bb30cfcf",
+      "confirm": "0x4a018871ee9979cdaeb689805e8354b3f2e02cb50f79b9f514a5afe0826776e5",
+      "result": "Completed: seller paid 0.198 tUSD8, fee 0.002, receipt #1 minted to buyer"
+    },
+    "cheatingSeller_order2": {
+      "approve": "0x32b4d7b882463c7e6580f0df1308bb0eb4fa1a9e8e6df8e2e2cb3bb037fc427f",
+      "pay": "0x4f9ce9dd7d554f5330be4c240a3c7e386958fe4615fec55e92e0f0d01425d443",
+      "revealKey": "0xc30f70e72da976d10ed31e52f211b4f51dec4de56195149849a95321b874d330",
+      "dispute": "0x990d0f01727f34fe613bb3409ff5b87bdcf5d13c9966594f256d5c4bd3ceb4eb",
+      "result": "Slashed: chunk 2 proven fake on-chain; buyer refunded 0.20 + seller's 0.20 bond"
+    }
+  }
+}

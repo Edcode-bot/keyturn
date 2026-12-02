@@ -42,8 +42,31 @@ An AI assistant can do all four steps on its own, inside a spending cap its owne
 QDay Aevum Testnet · chain ID 44005 · RPC `https://rpc-test.qday.info` ·
 explorer https://explorer-test.qday.info · tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483` (6 decimals).
 
-Contract addresses, transaction links, architecture diagram, setup steps, known limits and roadmap
-will be added here as the build progresses.
+### Live on Aevum testnet (source verified on the explorer)
+
+| Contract | Address |
+|---|---|
+| Keyturn | [`0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0`](https://explorer-test.qday.info/address/0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0) |
+| KeyturnReceipt | [`0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa`](https://explorer-test.qday.info/address/0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa) |
+
+Deployed from commit `f01300c`. Full record: [deployments/aevum-testnet.json](deployments/aevum-testnet.json).
+
+**Honest sale (order 1)** — buyer pays 0.20 tUSD8, key released, file checks out, seller paid:
+[pay](https://explorer-test.qday.info/tx/0xd3415267737508561f4445a206857316644fd515fc1946b9fa1c21c96177962e) ·
+[revealKey](https://explorer-test.qday.info/tx/0x77d5bc92075304e053acfc1683272839f0c13e01c9dbe1d95b7b04c9bb30cfcf) ·
+[confirm](https://explorer-test.qday.info/tx/0x4a018871ee9979cdaeb689805e8354b3f2e02cb50f79b9f514a5afe0826776e5)
+
+**Cheating seller caught (order 2)** — one chunk is fake; the buyer's tool proves it and the contract
+refunds 0.20 tUSD8 plus the seller's 0.20 deposit:
+[pay](https://explorer-test.qday.info/tx/0x4f9ce9dd7d554f5330be4c240a3c7e386958fe4615fec55e92e0f0d01425d443) ·
+[revealKey](https://explorer-test.qday.info/tx/0xc30f70e72da976d10ed31e52f211b4f51dec4de56195149849a95321b874d330) ·
+[dispute](https://explorer-test.qday.info/tx/0x990d0f01727f34fe613bb3409ff5b87bdcf5d13c9966594f256d5c4bd3ceb4eb)
+
+The seller and buyer are our own test accounts; the "cheating seller" is our own account testing our
+own contract. The product sold is an original dataset we generated
+([demo/aevum-blocks-sample.csv](demo/aevum-blocks-sample.csv)).
+
+Architecture diagram, setup steps, known limits and roadmap will be added as the build progresses.
 
 ## Credits
 

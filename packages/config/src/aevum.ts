@@ -38,8 +38,12 @@ export const stablecoin = {
   eip712: { name: "tUSD8", version: "2" },
 } as const;
 
-/** Keyturn contract address. Filled in after deployment (Stage 3). */
-export const keyturnAddress = (process.env.KEYTURN_ADDRESS ?? "") as Address | "";
+/** Deployed Keyturn contracts (see deployments/aevum-testnet.json). Override with env for a redeploy. */
+export const keyturnAddress = (process.env.KEYTURN_ADDRESS ?? "0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0") as Address;
+export const receiptAddress = (process.env.KEYTURN_RECEIPT_ADDRESS ??
+  "0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa") as Address;
+/** Block the contracts were deployed in: start log scans here. */
+export const deployBlock = 4686080n;
 
 /** Largest block range a single eth_getLogs call may cover. */
 export const MAX_LOG_RANGE = 1000n;

@@ -24,3 +24,4 @@ Thumbs.db
 
 # Local Claude Code / editor settings
 .claude/
+contracts/demo-out/
