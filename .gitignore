@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Secrets: every .env file except examples. Never commit keys or keystores.
+.env*
+!.env.example
+!**/.env.example
+*.key
+keystore/
+keystores/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+.DS_Store
+Thumbs.db

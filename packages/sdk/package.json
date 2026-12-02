@@ -1,0 +1,20 @@
+{
+  "name": "@keyturn/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Keyturn SDK: chunking, per-order encryption, Merkle trees, offer signing, buyer checks, dispute proofs.",
+  "main": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@keyturn/config": "workspace:*",
+    "viem": "^2.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
