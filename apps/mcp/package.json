@@ -9,12 +9,16 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "start": "tsx src/index.ts",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@keyturn/config": "workspace:*",
+    "@keyturn/sdk": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "viem": "^2.40.0",
-    "@keyturn/sdk": "workspace:*"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
