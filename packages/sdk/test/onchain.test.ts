@@ -4,13 +4,13 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { expect } from "./expect.js";
+import { expect } from "./expect";
 import { keccak256, type Hex } from "viem";
 import { chain } from "@keyturn/config";
-import { KeyturnClient } from "../src/client.js";
-import { checkDelivery, contentRootOf, fingerprint, orderRootOf } from "../src/core.js";
-import { offerDigest, type Offer } from "../src/offer.js";
-import { keyturnAbi } from "../src/abi.js";
+import { KeyturnClient } from "../src/client";
+import { checkDelivery, contentRootOf, fingerprint, orderRootOf } from "../src/core";
+import { offerDigest, type Offer } from "../src/offer";
+import { keyturnAbi } from "../src/abi";
 
 const run = process.env.RUN_NETWORK === "1";
 const root = new URL("../../../", import.meta.url);

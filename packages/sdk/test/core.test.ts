@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { expect } from "./expect.js";
+import { expect } from "./expect";
 import { bytesToHex, keccak256, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
@@ -17,9 +17,9 @@ import {
   orderRootOf,
   verifyMerkleProof,
   verifySample,
-} from "../src/core.js";
-import { offerFromJson, offerToJson, recoverOfferSigner, signOffer, type Offer } from "../src/offer.js";
-import { b64decode, b64encode } from "../src/protocol.js";
+} from "../src/core";
+import { offerFromJson, offerToJson, recoverOfferSigner, signOffer, type Offer } from "../src/offer";
+import { b64decode, b64encode } from "../src/protocol";
 
 const file = new Uint8Array(2582).map((_, i) => (i * 31 + 7) % 251);
 const key = keccak256("0x1234") as Hex;
@@ -116,7 +116,7 @@ describe("offers", () => {
 });
 
 describe("free sample allowlist", async () => {
-  const { sampleIndices, maxSamples } = await import("../src/seller.js");
+  const { sampleIndices, maxSamples } = await import("../src/seller");
   it("is fixed per fingerprint, in range, and capped at a quarter of the pieces", () => {
     const root = fingerprint(file).contentRoot;
     for (const n of [1, 3, 4, 17, 40, 1000]) {

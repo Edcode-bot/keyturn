@@ -1,0 +1,19 @@
+[
+  {
+    "listingId": 1,
+    "title": "Aevum testnet block stats",
+    "description": "60 rows of Aevum testnet block statistics: block number, time, gas used, gas limit, transaction count and base fee, sampled every 100 blocks. An original dataset made for the Keyturn demo.",
+    "filename": "aevum-blocks-sample.csv",
+    "mime": "text/csv",
+    "path": "aevum-blocks-sample.csv"
+  },
+  {
+    "listingId": 2,
+    "title": "Rigged listing: this seller cheats",
+    "description": "Our own test seller, rigged on purpose. One piece of the locked copy is fake. Buy it to watch your app catch the fake, and the contract refund you and hand you the seller's deposit.",
+    "filename": "aevum-blocks-recent.csv",
+    "mime": "text/csv",
+    "path": "aevum-blocks-recent.csv",
+    "cheatChunk": 1
+  }
+]

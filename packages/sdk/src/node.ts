@@ -33,8 +33,8 @@ export function loadAccount(opts: { privateKeyEnv?: string; keystore?: string; p
   if (!opts.keystore) throw new Error(`Set ${opts.privateKeyEnv ?? "a private key"} or choose a keystore`);
   const path = opts.keystore.includes("/") || opts.keystore.includes("\\") ? opts.keystore : join(homedir(), ".foundry", "keystores", opts.keystore);
   const pwFile = opts.passwordFile ?? join(homedir(), ".foundry", "keyturn-pass.txt");
-  const password = readFileSync(pwFile, "utf8").replace(/\r?\n$/, "");
-  return privateKeyToAccount(decryptKeystore(readFileSync(path, "utf8"), password));
+  const password = readFileSync(/*turbopackIgnore: true*/ pwFile, "utf8").replace(/\r?\n$/, "");
+  return privateKeyToAccount(decryptKeystore(readFileSync(/*turbopackIgnore: true*/ path, "utf8"), password));
 }
 
 export { hexToBytes };

@@ -1,7 +1,7 @@
 /** JSON shapes exchanged between a seller service and buyers (people, CLI agents, AI assistants). */
 import type { Address, Hex } from "viem";
-import type { OfferJson } from "./offer.js";
-import type { Sample } from "./core.js";
+import type { OfferJson } from "./offer";
+import type { Sample } from "./core";
 
 export interface CatalogEntry {
   listingId: string;

@@ -1,13 +1,18 @@
 /**
- * The buyer's side of a Keyturn purchase, end to end. Used by the CLI agent, the website and the MCP
- * server. Every safety check runs here, automatically — never rely on a person checking by hand.
+ * The buyer's side of a Keyturn purchase. Used by the CLI agent, the website and the MCP server.
+ * Every safety check runs here, automatically — never rely on a person checking by hand.
+ *
+ * The flow is split so an interrupted purchase can be resumed (e.g. a browser tab that was closed):
+ *   requestOrder → verifyPackage → payForOrder → settleOrder
+ * `purchase()` runs all four.
  */
-import { formatUnits, type Address, type Hex } from "viem";
+import { decodeEventLog, formatUnits, type Address, type Hex } from "viem";
 import { chain, stablecoin } from "@keyturn/config";
-import { checkDelivery, contentRootOf, disputeArgs, orderRootOf, verifySample } from "./core.js";
-import { offerFromJson, recoverOfferSigner, type Offer } from "./offer.js";
-import { b64decode, type CatalogEntry, type OrderPackage, type RevealResponse, type SamplesResponse } from "./protocol.js";
-import { explainError, type KeyturnClient, type TxResult } from "./client.js";
+import { keyturnAbi } from "./abi";
+import { checkDelivery, contentRootOf, disputeArgs, orderRootOf, verifySample } from "./core";
+import { offerFromJson, recoverOfferSigner, type Offer } from "./offer";
+import { b64decode, type CatalogEntry, type OrderPackage, type RevealResponse, type SamplesResponse } from "./protocol";
+import { explainError, type KeyturnClient, type ListingInfo, type TxResult } from "./client";
 
 export type Step =
   | { step: "offer"; message: string }
@@ -32,6 +37,8 @@ export interface PurchaseOptions {
   autoConfirm?: boolean;
   /** How long to wait for the key before claiming the refund. Default: until the on-chain deadline. */
   revealTimeoutMs?: number;
+  /** Called with the verified package before any money moves: persist it so the order can be resumed. */
+  onPackage?: (pkg: OrderPackage, offer: Offer) => void | Promise<void>;
   onStep?: (s: Step) => void;
 }
 
@@ -67,9 +74,11 @@ const trim = (u: string) => u.replace(/\/+$/, "");
 
 export const fetchCatalog = (sellerUrl: string) => getJson<CatalogEntry[]>(`${trim(sellerUrl)}/listings`);
 
-/** Fetches sample chunks and verifies each one against the on-chain fingerprint. */
+/** Fetches a listing's free sample pieces and verifies each one against the on-chain fingerprint. */
 export async function fetchSamples(sellerUrl: string, listingId: bigint, indices: number[], client: KeyturnClient) {
-  const res = await getJson<SamplesResponse>(`${trim(sellerUrl)}/listings/${listingId}/samples${indices.length ? `?indices=${indices.join(",")}` : ""}`);
+  const res = await getJson<SamplesResponse>(
+    `${trim(sellerUrl)}/listings/${listingId}/samples${indices.length ? `?indices=${indices.join(",")}` : ""}`,
+  );
   const listing = await client.getListing(listingId);
   return res.samples.map((s) => ({
     ...s,
@@ -77,13 +86,20 @@ export async function fetchSamples(sellerUrl: string, listingId: bigint, indices
   }));
 }
 
+/** Step 1: ask the seller for a locked copy and a signed offer made for this buyer. */
+export const requestOrder = (sellerUrl: string, listingId: bigint, buyer: Address) =>
+  getJson<OrderPackage>(`${trim(sellerUrl)}/orders`, { method: "POST", body: JSON.stringify({ listingId: listingId.toString(), buyer }) });
+
 /**
- * Pre-payment checks. Returns the parsed offer and data, or throws with a plain-language reason.
- * Untrusted inputs: everything from the seller service. Trusted: the chain.
+ * Step 2: checks before paying. Returns the parsed offer and data, or throws with a plain-language reason.
+ * Untrusted input: everything from the seller service. Trusted: the chain.
  */
-export async function verifyPackage(pkg: OrderPackage, opts: { client: KeyturnClient; listingId: bigint; buyer: Address; maxPrice?: bigint }) {
+export async function verifyPackage(
+  pkg: OrderPackage,
+  opts: { client: KeyturnClient; listingId: bigint; buyer: Address; maxPrice?: bigint; listing?: ListingInfo },
+) {
   const offer: Offer = offerFromJson(pkg.offer);
-  const listing = await opts.client.getListing(opts.listingId);
+  const listing = opts.listing ?? (await opts.client.getListing(opts.listingId));
   const problems: string[] = [];
   if (!listing.active) problems.push("the listing is paused");
   if (offer.listingId !== opts.listingId) problems.push("the offer is for a different listing");
@@ -93,8 +109,8 @@ export async function verifyPackage(pkg: OrderPackage, opts: { client: KeyturnCl
   if (offer.expiry * 1000n < BigInt(Date.now()) + 60_000n) problems.push("the offer expires too soon");
   if (offer.contentRoot.toLowerCase() !== listing.contentRoot.toLowerCase()) problems.push("the fingerprint differs from the on-chain listing");
 
-  const signer = await recoverOfferSigner(offer, pkg.signature, chain.id, opts.client.address);
-  if (signer.toLowerCase() !== listing.seller.toLowerCase()) problems.push("the offer is not signed by the listing's seller");
+  const signer = await recoverOfferSigner(offer, pkg.signature, chain.id, opts.client.address).catch(() => undefined);
+  if (!signer || signer.toLowerCase() !== listing.seller.toLowerCase()) problems.push("the offer is not signed by the listing's seller");
 
   const cipher = pkg.cipher.map(b64decode);
   const plainHashes = pkg.plainHashes;
@@ -109,80 +125,102 @@ export async function verifyPackage(pkg: OrderPackage, opts: { client: KeyturnCl
   return { offer, cipher, plainHashes, listing };
 }
 
-/** Buy one listing: get offer → check → pay → ask for key → open and check → confirm, or dispute, or refund. */
-export async function purchase(opts: PurchaseOptions): Promise<PurchaseResult> {
-  const { client, listingId } = opts;
-  const emit = opts.onStep ?? (() => {});
+/** Step 3: move the money into the contract. */
+export async function payForOrder(opts: { client: KeyturnClient; offer: Offer; signature: Hex; mandateId?: bigint; onStep?: (s: Step) => void }) {
+  const { client, offer } = opts;
   const txs: TxResult[] = [];
-  const buyer = client.me;
-  const base = trim(opts.sellerUrl);
-
-  // 1. Offer
-  const pkg = await getJson<OrderPackage>(`${base}/orders`, {
-    method: "POST",
-    body: JSON.stringify({ listingId: listingId.toString(), buyer }),
-  });
-  emit({ step: "offer", message: `Seller sent a locked copy and a signed offer.` });
-
-  // 2. Checks before money moves
-  const { offer, cipher, plainHashes } = await verifyPackage(pkg, { client, listingId, buyer, maxPrice: opts.maxPrice });
-  emit({ step: "checked", message: `Locked copy matches the fingerprint; offer signed by the seller; price ${money(offer.price)}.` });
-
-  // 3. Pay
   let paid: TxResult;
   try {
     if (opts.mandateId !== undefined) {
-      paid = await client.payFromMandate(opts.mandateId, offer, pkg.signature);
+      paid = await client.payFromMandate(opts.mandateId, offer, opts.signature);
     } else {
       const approval = await client.approveIfNeeded(offer.price);
       if (approval) {
         txs.push(approval);
-        emit({ step: "info", message: `Allowed the Keyturn contract to take exactly ${money(offer.price)}: ${approval.url}` });
+        opts.onStep?.({ step: "info", message: `Allowed the Keyturn contract to take exactly ${money(offer.price)}: ${approval.url}` });
       }
-      paid = await client.pay(offer, pkg.signature);
+      paid = await client.pay(offer, opts.signature);
     }
   } catch (e) {
     throw new PurchaseError(explainError(e));
   }
   txs.push(paid);
-  const orderId = await findOrderId(client, paid);
-  emit({ step: "paid", message: `Paid ${money(offer.price)} into the contract (not to the seller).`, tx: paid, orderId });
+  const orderId = orderIdFromReceipt(client, paid);
+  opts.onStep?.({ step: "paid", message: `Paid ${money(offer.price)} into the contract (not to the seller).`, tx: paid, orderId });
+  return { orderId, paid, txs };
+}
 
-  // 4. Ask the seller to release the key, then watch the chain for it
-  try {
-    await getJson<RevealResponse>(`${base}/orders/${orderId}/reveal`, {
-      method: "POST",
-      body: JSON.stringify({ orderId: orderId.toString(), nonce: offer.nonce.toString() }),
-    });
-  } catch (e) {
-    emit({ step: "info", message: `Seller service did not answer the key request (${explainError(e)}); watching the chain anyway.` });
+export interface SettleOptions {
+  client: KeyturnClient;
+  sellerUrl?: string;
+  orderId: bigint;
+  nonce: bigint;
+  cipher: Uint8Array[];
+  plainHashes: Hex[];
+  autoConfirm?: boolean;
+  revealTimeoutMs?: number;
+  onStep?: (s: Step) => void;
+}
+
+/**
+ * Step 4: get the key released, open and check every piece, then confirm — or dispute — or refund.
+ * Safe to call again at any time: it picks up from the order's on-chain state.
+ */
+export async function settleOrder(opts: SettleOptions): Promise<PurchaseResult> {
+  const { client, orderId, cipher, plainHashes } = opts;
+  const emit = opts.onStep ?? (() => {});
+  const txs: TxResult[] = [];
+  let order = await client.getOrder(orderId);
+  const price = order.price;
+
+  if (order.state === "Completed") return { orderId, outcome: "confirmed", file: checkDelivery(order.key, cipher, plainHashes).file, txs };
+  if (order.state === "Slashed") return { orderId, outcome: "disputed", txs };
+  if (order.state === "Refunded") return { orderId, outcome: "refunded", txs };
+
+  if (order.state === "Paid") {
+    if (opts.sellerUrl) {
+      try {
+        await getJson<RevealResponse>(`${trim(opts.sellerUrl)}/orders/${orderId}/reveal`, {
+          method: "POST",
+          body: JSON.stringify({ orderId: orderId.toString(), nonce: opts.nonce.toString() }),
+        });
+      } catch (e) {
+        emit({ step: "info", message: `The seller service did not answer the key request (${explainError(e)}). Watching the chain anyway.` });
+      }
+    }
+    const deadlineMs = Number(order.revealDeadline) * 1000;
+    const revealed = await client.waitFor(
+      async () => {
+        const o = await client.getOrder(orderId);
+        return o.state === "Revealed" ? o : undefined;
+      },
+      opts.revealTimeoutMs ?? Math.max(deadlineMs - Date.now() + 5000, 10_000),
+    );
+    if (!revealed) {
+      // No key: wait out the deadline and take the money back.
+      await client.waitFor(async () => (Date.now() > deadlineMs + 4000 ? true : undefined), Math.max(deadlineMs - Date.now(), 0) + 20_000, 2000);
+      const tx = await client.refundIfNoReveal(orderId);
+      txs.push(tx);
+      emit({ step: "refunded", message: `The seller never released the key. Refunded ${money(price)}.`, tx });
+      return { orderId, outcome: "refunded", txs };
+    }
+    order = revealed;
   }
-  const order0 = await client.getOrder(orderId);
-  const untilDeadline = Number(order0.revealDeadline) * 1000 - Date.now() + 5000;
-  const key = await client.waitFor(async () => {
-    const o = await client.getOrder(orderId);
-    return o.state === "Revealed" ? o.key : undefined;
-  }, opts.revealTimeoutMs ?? Math.max(untilDeadline, 10_000));
+  emit({ step: "key", message: `The seller released the key on-chain.` });
 
-  if (!key) {
-    // 5a. No key: wait out the deadline and take the money back
-    await client.waitFor(async () => (Date.now() / 1000 > Number(order0.revealDeadline) + 3 ? true : undefined), Math.max(untilDeadline, 0) + 15_000, 2000);
-    const tx = await client.refundIfNoReveal(orderId);
-    txs.push(tx);
-    emit({ step: "refunded", message: `The seller never released the key. Refunded ${money(offer.price)}.`, tx });
-    return { orderId, outcome: "refunded", txs };
-  }
-  emit({ step: "key", message: `Seller released the key on-chain.` });
-
-  // 5b. Open and check every piece
-  const check = checkDelivery(key, cipher, plainHashes);
+  const check = checkDelivery(order.key, cipher, plainHashes);
   if (!check.ok) {
     const bad = check.badIndex!;
-    const tx = await client.dispute(disputeArgs(orderId, bad, cipher, plainHashes));
+    let tx: TxResult;
+    try {
+      tx = await client.dispute(disputeArgs(orderId, bad, cipher, plainHashes));
+    } catch (e) {
+      throw new PurchaseError(`Piece ${bad + 1} is fake, but the proof could not be sent: ${explainError(e)}`);
+    }
     txs.push(tx);
     emit({
       step: "disputed",
-      message: `Piece ${bad + 1} did not match the fingerprint. Proof sent: refunded ${money(offer.price)} plus the seller's deposit.`,
+      message: `Piece ${bad + 1} did not match the fingerprint. Proof sent: refunded ${money(price)} plus the seller's deposit of ${money(order.bond)}.`,
       tx,
       badIndex: bad,
     });
@@ -191,15 +229,47 @@ export async function purchase(opts: PurchaseOptions): Promise<PurchaseResult> {
   emit({ step: "opened", message: `File opened. All ${cipher.length} pieces match the fingerprint.` });
 
   if (opts.autoConfirm === false) return { orderId, outcome: "revealed", file: check.file, txs };
-  const tx = await client.confirm(orderId);
-  txs.push(tx);
-  emit({ step: "confirmed", message: `Confirmed: the seller is paid and your receipt is recorded.`, tx });
-  return { orderId, outcome: "confirmed", file: check.file, txs };
+  try {
+    const tx = await client.confirm(orderId);
+    txs.push(tx);
+    emit({ step: "confirmed", message: `Confirmed: the seller is paid and your receipt is recorded.`, tx });
+    return { orderId, outcome: "confirmed", file: check.file, txs };
+  } catch (e) {
+    // The file is fine and already ours; payment releases by itself after the checking window.
+    emit({ step: "info", message: `Could not confirm early (${explainError(e)}). The seller is paid automatically after the checking window.` });
+    return { orderId, outcome: "revealed", file: check.file, txs };
+  }
 }
 
-async function findOrderId(client: KeyturnClient, tx: TxResult): Promise<bigint> {
-  const { decodeEventLog } = await import("viem");
-  const { keyturnAbi } = await import("./abi.js");
+/** Buy one listing: get offer → check → pay → ask for key → open and check → confirm, or dispute, or refund. */
+export async function purchase(opts: PurchaseOptions): Promise<PurchaseResult> {
+  const { client, listingId } = opts;
+  const emit = opts.onStep ?? (() => {});
+  const buyer = client.me;
+
+  const pkg = await requestOrder(opts.sellerUrl, listingId, buyer);
+  emit({ step: "offer", message: `Seller sent a locked copy and a signed offer.` });
+
+  const { offer, cipher, plainHashes } = await verifyPackage(pkg, { client, listingId, buyer, maxPrice: opts.maxPrice });
+  emit({ step: "checked", message: `Locked copy matches the fingerprint; offer signed by the seller; price ${money(offer.price)}.` });
+  await opts.onPackage?.(pkg, offer);
+
+  const { orderId, txs } = await payForOrder({ client, offer, signature: pkg.signature, mandateId: opts.mandateId, onStep: emit });
+  const settled = await settleOrder({
+    client,
+    sellerUrl: opts.sellerUrl,
+    orderId,
+    nonce: offer.nonce,
+    cipher,
+    plainHashes,
+    autoConfirm: opts.autoConfirm,
+    revealTimeoutMs: opts.revealTimeoutMs,
+    onStep: emit,
+  });
+  return { ...settled, txs: [...txs, ...settled.txs] };
+}
+
+export function orderIdFromReceipt(client: KeyturnClient, tx: TxResult): bigint {
   for (const log of tx.receipt.logs) {
     if (log.address.toLowerCase() !== client.address.toLowerCase()) continue;
     try {
@@ -209,5 +279,3 @@ async function findOrderId(client: KeyturnClient, tx: TxResult): Promise<bigint>
   }
   throw new PurchaseError(`Payment went through but the order number could not be read: ${tx.url}`);
 }
-
-export type { Hex };

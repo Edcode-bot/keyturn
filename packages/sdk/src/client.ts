@@ -11,8 +11,8 @@ import {
   type WalletClient,
 } from "viem";
 import { chain, stablecoin, keyturnAddress, receiptAddress, MAX_LOG_RANGE, deployBlock, txUrl } from "@keyturn/config";
-import { erc20Abi, keyturnAbi, receiptAbi } from "./abi.js";
-import type { Offer } from "./offer.js";
+import { erc20Abi, keyturnAbi, receiptAbi } from "./abi";
+import type { Offer } from "./offer";
 
 export const OrderState = ["None", "Paid", "Revealed", "Completed", "Refunded", "Slashed"] as const;
 export type OrderStateName = (typeof OrderState)[number];
@@ -156,6 +156,53 @@ export class KeyturnClient {
     return this.publicClient.readContract({ address: this.address, abi: keyturnAbi, functionName: "listingCount" });
   }
 
+  /** Every listing on the contract, in one multicall. */
+  async allListings(): Promise<ListingInfo[]> {
+    const n = Number(await withRetry(() => this.listingCount()));
+    if (n === 0) return [];
+    const ids = Array.from({ length: n }, (_, i) => BigInt(i + 1));
+    const res = await withRetry(() =>
+      this.publicClient.multicall({
+        allowFailure: false,
+        contracts: ids.map((id) => ({ address: this.address, abi: keyturnAbi, functionName: "getListing", args: [id] }) as const),
+      }),
+    );
+    return res.map((l, i) => ({ listingId: ids[i], ...(l as Omit<ListingInfo, "listingId">) }));
+  }
+
+  /** Every spending mandate on the contract (small numbers; filter by owner or agent in the caller). */
+  async allMandates() {
+    const n = Number(
+      await withRetry(() => this.publicClient.readContract({ address: this.address, abi: keyturnAbi, functionName: "mandateCount" })),
+    );
+    if (n === 0) return [];
+    const ids = Array.from({ length: n }, (_, i) => BigInt(i + 1));
+    const res = await withRetry(() =>
+      this.publicClient.multicall({
+        allowFailure: false,
+        contracts: ids.map((id) => ({ address: this.address, abi: keyturnAbi, functionName: "getMandate", args: [id] }) as const),
+      }),
+    );
+    return res.map((m, i) => ({ mandateId: ids[i], ...(m as Awaited<ReturnType<KeyturnClient["getMandate"]>>) }));
+  }
+
+  /** The contract's fixed rules: time windows in seconds and the fee in basis points. */
+  async rules(): Promise<{ revealWindow: number; disputeWindow: number; bondCooldown: number; feeBps: number }> {
+    const names = ["revealWindow", "disputeWindow", "bondCooldown", "feeBps"] as const;
+    const res = await withRetry(() =>
+      this.publicClient.multicall({
+        allowFailure: false,
+        contracts: names.map((functionName) => ({ address: this.address, abi: keyturnAbi, functionName }) as const),
+      }),
+    );
+    const [revealWindow, disputeWindow, bondCooldown, feeBps] = res.map(Number);
+    return { revealWindow, disputeWindow, bondCooldown, feeBps };
+  }
+
+  async freeBond(seller: Address): Promise<bigint> {
+    return this.publicClient.readContract({ address: this.address, abi: keyturnAbi, functionName: "freeBond", args: [seller] });
+  }
+
   async tokenBalance(who: Address): Promise<bigint> {
     return this.publicClient.readContract({ address: stablecoin.address, abi: erc20Abi, functionName: "balanceOf", args: [who] });
   }
@@ -214,7 +261,9 @@ export class KeyturnClient {
       args,
       account: this.account,
     } as any);
-    const hash = await this.walletClient.writeContract({ ...(request as any), type: "legacy" });
+    // Explicit gasPrice makes every wallet (local key or browser wallet) send a legacy transaction.
+    const gasPrice = await withRetry(() => this.publicClient.getGasPrice());
+    const hash = await this.walletClient.writeContract({ ...(request as any), type: "legacy", gasPrice });
     const receipt = await withRetry(() =>
       this.publicClient.waitForTransactionReceipt({ hash, timeout: 90_000, pollingInterval: 1500 }),
     );

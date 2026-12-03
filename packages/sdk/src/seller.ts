@@ -5,10 +5,10 @@
  */
 import { keccak256, toHex, type Hex, type LocalAccount } from "viem";
 import { chain } from "@keyturn/config";
-import { deriveOrderKey, fingerprint, lockForOrder, makeSample, type Fingerprint } from "./core.js";
-import { offerToJson, signOffer, type Offer } from "./offer.js";
-import { b64encode, type CatalogEntry, type OrderPackage, type RevealResponse, type SamplesResponse } from "./protocol.js";
-import type { KeyturnClient } from "./client.js";
+import { deriveOrderKey, fingerprint, lockForOrder, makeSample, type Fingerprint } from "./core";
+import { offerToJson, signOffer, type Offer } from "./offer";
+import { b64encode, type CatalogEntry, type OrderPackage, type RevealResponse, type SamplesResponse } from "./protocol";
+import type { KeyturnClient } from "./client";
 
 export interface CatalogItem {
   listingId: bigint;

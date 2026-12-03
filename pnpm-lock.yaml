@@ -74,6 +74,9 @@ importers:
       '@keyturn/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@keyturn/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       next:
         specifier: ^16.0.0
         version: 16.4.6(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
