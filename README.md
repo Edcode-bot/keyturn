@@ -66,7 +66,26 @@ The seller and buyer are our own test accounts; the "cheating seller" is our own
 own contract. The product sold is an original dataset we generated
 ([demo/aevum-blocks-sample.csv](demo/aevum-blocks-sample.csv)).
 
-Architecture diagram, setup steps, known limits and roadmap will be added as the build progresses.
+**Same flow through the toolkit** — the `keyturn` agent talking to the seller service:
+honest [order 3](https://explorer-test.qday.info/tx/0xdd1efd1a50290fcaed9d8b699745a3d1b78388de4ce79a1b96912917f0971ab5)
+(file opened byte-identical) and a cheating seller caught automatically
+[order 4 dispute](https://explorer-test.qday.info/tx/0x280b9b0839eda9d4c39466b8054cd8e40c03aa2af2df657bdbfe5a4f9d09846f).
+
+## Try the toolkit
+
+Needs Node 22+ and pnpm. Signers come from Foundry keystores (`cast wallet import <name> --interactive`)
+or `SELLER_PRIVATE_KEY` / `BUYER_PRIVATE_KEY` env vars — test wallets only.
+
+```bash
+pnpm install
+pnpm seller                       # seller service on :8787 (CHEAT=1:1 pnpm seller = demo cheating seller)
+pnpm keyturn browse               # what's for sale
+pnpm keyturn sample 1 --pieces 0  # free piece, proven against the on-chain fingerprint
+pnpm keyturn buy 1 --max 0.5 --out data.csv   # check → pay → key → open → confirm (or dispute / refund)
+pnpm keyturn status 3
+```
+
+Architecture diagram, known limits and roadmap will be added as the build progresses.
 
 ## Credits
 

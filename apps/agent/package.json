@@ -5,16 +5,23 @@
   "type": "module",
   "description": "Keyturn command-line buying agent: inspects, pays, opens and disputes automatically.",
   "main": "src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "start": "tsx src/index.ts"
   },
   "dependencies": {
     "@keyturn/config": "workspace:*",
-    "viem": "^2.40.0"
+    "viem": "^2.40.0",
+    "@keyturn/sdk": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.9.0"
+  },
+  "bin": {
+    "keyturn": "src/index.ts"
   }
 }

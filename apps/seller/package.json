@@ -5,13 +5,17 @@
   "type": "module",
   "description": "Keyturn seller service: listings, sample proofs, per-order locked files, key release after payment.",
   "main": "src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "start": "tsx src/index.ts"
   },
   "dependencies": {
     "@keyturn/config": "workspace:*",
-    "viem": "^2.40.0"
+    "viem": "^2.40.0",
+    "@keyturn/sdk": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

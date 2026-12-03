@@ -16,12 +16,17 @@
     "test:contracts": "cd contracts && forge test -vv",
     "test:fork": "cd contracts && RUN_FORK=1 forge test --match-path test/fork/* -vv",
     "check:shanghai": "node tools/check-shanghai.mjs contracts/out",
-    "check": "pnpm build:contracts && pnpm check:shanghai && pnpm typecheck"
+    "check": "pnpm build:contracts && pnpm check:shanghai && pnpm typecheck",
+    "seller": "pnpm --filter @keyturn/seller start",
+    "keyturn": "tsx apps/agent/src/index.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",
       "sharp"
     ]
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
   }
 }

@@ -10,6 +10,10 @@
  */
 import { defineChain, type Address } from "viem";
 
+// Works in Node and in browsers (where `process` may not exist).
+const env = (name: string): string | undefined =>
+  typeof process !== "undefined" && process.env ? process.env[name] : undefined;
+
 export const chain = defineChain({
   id: 44005,
   name: "QDay Aevum Testnet",
@@ -39,8 +43,8 @@ export const stablecoin = {
 } as const;
 
 /** Deployed Keyturn contracts (see deployments/aevum-testnet.json). Override with env for a redeploy. */
-export const keyturnAddress = (process.env.KEYTURN_ADDRESS ?? "0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0") as Address;
-export const receiptAddress = (process.env.KEYTURN_RECEIPT_ADDRESS ??
+export const keyturnAddress = (env("KEYTURN_ADDRESS") ?? "0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0") as Address;
+export const receiptAddress = (env("KEYTURN_RECEIPT_ADDRESS") ??
   "0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa") as Address;
 /** Block the contracts were deployed in: start log scans here. */
 export const deployBlock = 4686080n;

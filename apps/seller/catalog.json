@@ -1,0 +1,10 @@
+[
+  {
+    "listingId": 1,
+    "title": "Aevum testnet block stats (sample)",
+    "description": "60 rows of Aevum testnet block statistics (block, time, gas used, gas limit, tx count, base fee), sampled every 100 blocks. Original dataset made for the Keyturn demo.",
+    "filename": "aevum-blocks-sample.csv",
+    "mime": "text/csv",
+    "path": "../../demo/aevum-blocks-sample.csv"
+  }
+]

@@ -5,9 +5,13 @@
   "type": "module",
   "description": "Keyturn SDK: chunking, per-order encryption, Merkle trees, offer signing, buyer checks, dispute proofs.",
   "main": "src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@keyturn/config": "workspace:*",
