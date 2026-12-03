@@ -9,6 +9,8 @@ testnet; the seller is paid only after releasing the key to exactly the file tha
 the file doesn't match, the buyer shows the contract one bad piece, and the contract itself refunds
 the buyer and hands over the seller's deposit. No judge, no arbiter. *You pay, and the key turns.*
 
+**Live site: https://keyturn-five.vercel.app** — buy the demo dataset, or buy the rigged listing and watch a cheating seller get caught. No install needed: pick "Use a demo wallet" and fund it from the faucet.
+
 > Status: in active development for the Aevum Builder Challenge #1 (QDay, DoraHacks).
 > Tracks: Decentralized Payments · Digital Ownership · Native AI Assistants. Progress: [PLAN.md](PLAN.md).
 
@@ -34,7 +36,7 @@ An AI assistant can do all four steps on its own, inside a spending cap its owne
 | `apps/seller/` | Seller service |
 | `apps/agent/` | Command-line buying agent |
 | `apps/mcp/` | MCP server for AI assistants |
-| `apps/web/` | Website (Next.js) |
+| `apps/web/` | Website (Next.js) and the hosted demo seller service (`/api/seller`) |
 | `brand/` | Logo and colours |
 
 ## Network

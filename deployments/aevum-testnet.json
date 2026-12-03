@@ -47,6 +47,15 @@
       "revealKey": "0xc30f70e72da976d10ed31e52f211b4f51dec4de56195149849a95321b874d330",
       "dispute": "0x990d0f01727f34fe613bb3409ff5b87bdcf5d13c9966594f256d5c4bd3ceb4eb",
       "result": "Slashed: chunk 2 proven fake on-chain; buyer refunded 0.20 + seller's 0.20 bond"
+    },
+    "riggedListing": {
+      "listingId": 2,
+      "price": "0.05 tUSD8",
+      "contentRoot": "0x7c2e7aa308c938aa4c2fcf2c10cdd9efacf2d061e4eced6c2f172f06385fa621",
+      "createListing": "0x78c056661bad4e33d582272f31e28497327a545718dd77ca2a79b698e4c6ca3c",
+      "note": "Our own test seller, rigged on purpose: piece 2 of the locked copy is fake."
     }
-  }
+  },
+  "site": "https://keyturn-five.vercel.app",
+  "sellerService": "https://keyturn-five.vercel.app/api/seller"
 }

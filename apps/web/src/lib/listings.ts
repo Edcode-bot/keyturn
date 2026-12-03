@@ -15,9 +15,9 @@ export interface ShopListing {
   sellerUrl?: string;
 }
 
-async function catalog(url: string): Promise<CatalogEntry[]> {
+async function catalog(url: string, timeoutMs = 6000): Promise<CatalogEntry[]> {
   try {
-    const res = await fetch(`${url.replace(/\/+$/, "")}/listings`, { signal: AbortSignal.timeout(6000) });
+    const res = await fetch(`${url.replace(/\/+$/, "")}/listings`, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return [];
     const j = await res.json();
     return Array.isArray(j) ? j : [];
@@ -31,7 +31,7 @@ let cache: { at: number; items: ShopListing[] } | undefined;
 export async function loadListings(read: KeyturnClient, force = false): Promise<ShopListing[]> {
   if (!force && cache && Date.now() - cache.at < 20_000) return cache.items;
   const house = `${window.location.origin}/api/seller`;
-  const [chain, houseCatalog] = await Promise.all([read.allListings(), catalog(house)]);
+  const [chain, houseCatalog] = await Promise.all([read.allListings(), catalog(house, 20_000)]);
 
   const others = [...new Set(chain.map((l) => l.metadataURI).filter((u) => /^https?:\/\//i.test(u) && !u.startsWith(house)))].slice(0, 20);
   const fetched = new Map<string, CatalogEntry[]>();

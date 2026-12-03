@@ -53,9 +53,9 @@ export function sellerService(): Promise<SellerService> {
 }
 
 /** Runs a handler and turns errors into plain-language JSON. */
-export async function respond(fn: (svc: SellerService) => Promise<unknown> | unknown): Promise<Response> {
+export async function respond(fn: (svc: SellerService) => Promise<unknown> | unknown, cacheControl = "no-store"): Promise<Response> {
   try {
-    return Response.json(await fn(await sellerService()), { headers: { "cache-control": "no-store" } });
+    return Response.json(await fn(await sellerService()), { headers: { "cache-control": cacheControl } });
   } catch (e) {
     const status = e instanceof SellerError ? e.status : 500;
     const error = e instanceof SellerError ? e.message : `Seller service problem: ${explainError(e)}`;
