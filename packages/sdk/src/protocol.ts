@@ -17,6 +17,8 @@ export interface CatalogEntry {
   bond: string;
   seller: Address;
   maxSamples: number;
+  /** The fixed pieces given away free (0-based). */
+  sampleIndices: number[];
 }
 
 export interface SamplesResponse {

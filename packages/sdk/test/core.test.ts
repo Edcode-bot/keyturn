@@ -114,3 +114,16 @@ describe("offers", () => {
     expect(b64decode(b64encode(file))).toEqual(file);
   });
 });
+
+describe("free sample allowlist", async () => {
+  const { sampleIndices, maxSamples } = await import("../src/seller.js");
+  it("is fixed per fingerprint, in range, and capped at a quarter of the pieces", () => {
+    const root = fingerprint(file).contentRoot;
+    for (const n of [1, 3, 4, 17, 40, 1000]) {
+      const a = sampleIndices(root, n);
+      expect(a).toEqual(sampleIndices(root, n)); // same answer every time
+      expect(a.length).toBe(maxSamples(n));
+      expect(a.every((i) => i >= 0 && i < n)).toBe(true);
+    }
+  });
+});

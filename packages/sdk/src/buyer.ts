@@ -69,7 +69,7 @@ export const fetchCatalog = (sellerUrl: string) => getJson<CatalogEntry[]>(`${tr
 
 /** Fetches sample chunks and verifies each one against the on-chain fingerprint. */
 export async function fetchSamples(sellerUrl: string, listingId: bigint, indices: number[], client: KeyturnClient) {
-  const res = await getJson<SamplesResponse>(`${trim(sellerUrl)}/listings/${listingId}/samples?indices=${indices.join(",")}`);
+  const res = await getJson<SamplesResponse>(`${trim(sellerUrl)}/listings/${listingId}/samples${indices.length ? `?indices=${indices.join(",")}` : ""}`);
   const listing = await client.getListing(listingId);
   return res.samples.map((s) => ({
     ...s,

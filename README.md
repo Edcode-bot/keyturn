@@ -80,7 +80,7 @@ or `SELLER_PRIVATE_KEY` / `BUYER_PRIVATE_KEY` env vars — test wallets only.
 pnpm install
 pnpm seller                       # seller service on :8787 (CHEAT=1:1 pnpm seller = demo cheating seller)
 pnpm keyturn browse               # what's for sale
-pnpm keyturn sample 1 --pieces 0  # free piece, proven against the on-chain fingerprint
+pnpm keyturn sample 1              # the free pieces, proven against the on-chain fingerprint
 pnpm keyturn buy 1 --max 0.5 --out data.csv   # check → pay → key → open → confirm (or dispute / refund)
 pnpm keyturn status 3
 ```

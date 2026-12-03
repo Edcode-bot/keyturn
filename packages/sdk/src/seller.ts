@@ -38,6 +38,20 @@ export class SellerError extends Error {
 /** Free samples per listing: at most a quarter of the pieces (min 1, max 8). */
 export const maxSamples = (chunkCount: number) => Math.min(8, Math.max(1, Math.floor(chunkCount / 4)));
 
+/**
+ * The fixed set of pieces a listing gives away free. Derived from the fingerprint, so it never changes
+ * (repeat requests cannot collect the whole file) and the seller cannot cherry-pick their best pieces
+ * after listing.
+ */
+export function sampleIndices(contentRoot: Hex, chunkCount: number): number[] {
+  const want = maxSamples(chunkCount);
+  const picked = new Set<number>();
+  for (let i = 0; picked.size < want && i < 10_000; i++) {
+    picked.add(Number(BigInt(keccak256(`${contentRoot}${i.toString(16).padStart(8, "0")}` as Hex)) % BigInt(chunkCount)));
+  }
+  return [...picked].sort((a, b) => a - b);
+}
+
 export function createSellerService(cfg: SellerConfig) {
   const fps = new Map<string, Fingerprint>();
   const items = new Map<string, CatalogItem>();
@@ -82,6 +96,7 @@ export function createSellerService(cfg: SellerConfig) {
           bond: l.bond.toString(),
           seller: l.seller,
           maxSamples: maxSamples(fp.chunkCount),
+          sampleIndices: sampleIndices(fp.contentRoot, fp.chunkCount),
         };
       }),
     );
@@ -89,10 +104,11 @@ export function createSellerService(cfg: SellerConfig) {
 
   function samples(listingId: string, indices: number[]): SamplesResponse {
     const { it, fp } = item(listingId);
-    const uniq = [...new Set(indices)];
-    if (uniq.length === 0) throw new SellerError("Ask for at least one piece");
-    if (uniq.length > maxSamples(fp.chunkCount)) throw new SellerError(`At most ${maxSamples(fp.chunkCount)} free pieces per request`);
-    if (uniq.some((i) => !Number.isInteger(i) || i < 0 || i >= fp.chunkCount)) throw new SellerError("Piece number out of range");
+    const allowed = sampleIndices(fp.contentRoot, fp.chunkCount);
+    const uniq = indices.length ? [...new Set(indices)] : allowed;
+    if (uniq.some((i) => !allowed.includes(i))) {
+      throw new SellerError(`Only these pieces are free samples: ${allowed.map((i) => i + 1).join(", ")}`, 403);
+    }
     return { listingId, contentRoot: fp.contentRoot, chunkCount: fp.chunkCount, samples: uniq.map((i) => makeSample(it.file, i)) };
   }
 
