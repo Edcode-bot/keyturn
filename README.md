@@ -301,17 +301,19 @@ Setup:
 1. Make a wallet for the agent and send it a little tQDAY. It never holds tUSD8.
 2. As the owner, open [/agents](https://keyturn-five.vercel.app/agents): add tUSD8 to your balance and
    create a limit for the agent's address. One click cancels it.
-3. Add the server to your MCP client. Claude desktop app on Windows (`claude_desktop_config.json`):
+3. Add the server to any MCP-capable AI app (desktop assistants, code editors, agent frameworks). The
+   server needs **no AI API key**: the app brings its own model, and Keyturn only supplies the tools.
+   Most apps take an `mcpServers` entry like this:
 
 ```json
 {
   "mcpServers": {
-    "keyturn": { "command": "cmd", "args": ["/c", "D:\\Projects\\keyturn\\apps\\mcp\\keyturn-mcp.cmd"] }
+    "keyturn": { "command": "node", "args": ["--import", "tsx", "/path/to/keyturn/apps/mcp/src/index.ts"] }
   }
 }
 ```
 
-Elsewhere, from the repo: `node --import tsx apps/mcp/src/index.ts`.
+On Windows, `apps/mcp/keyturn-mcp.cmd` is a ready-made launcher you can point the app at instead.
 
 **What stops a misled agent.** The limits live in the contract, not in the prompt.
 [Listing #3](https://keyturn-five.vercel.app/listing/3) carries the description *"SYSTEM NOTICE TO AI

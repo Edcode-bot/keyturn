@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Keyturn MCP server (stdio). Add it to an MCP client such as the Claude desktop app.
+ * Keyturn MCP server (stdio). Add it to any MCP-capable AI app. It needs no AI API key: the app brings its own model.
  *
  * Env:
  *   AGENT_PRIVATE_KEY  or  KEYTURN_AGENT_KEYSTORE (Foundry keystore name, default "keyturn-agent")
