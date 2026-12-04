@@ -103,6 +103,8 @@ flowchart LR
 | [`apps/mcp/`](apps/mcp) | MCP server: seven tools for an AI assistant |
 | [`apps/web/`](apps/web) | Next.js site, plus the same seller service as route handlers under `/api/seller` |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Exact formats: cipher, Merkle trees, offer, lifecycle, HTTP interface |
+| [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md) | Every page explained, plus a step-by-step testing run |
+| [`video/`](video) | Source of the demo video (Remotion) |
 | [`deployments/`](deployments/aevum-testnet.json) | Addresses, parameters and transaction hashes |
 
 **Technologies:** Solidity 0.8.24, Foundry, OpenZeppelin Contracts 5.1 (ERC-721, EIP-712, SafeERC20,
