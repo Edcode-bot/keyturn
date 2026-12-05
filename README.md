@@ -14,6 +14,7 @@ judge, no arbiter, no support ticket. *You pay, and the key turns.*
 |---|---|
 | **Live site** | **https://keyturn-five.vercel.app** |
 | **Demo video** | **https://youtu.be/0GDMvgmwjXc** (2:44) |
+| DoraHacks BUIDL | https://dorahacks.io/build/53314 |
 | Network | QDay Aevum Testnet, chain ID 44005 |
 | Keyturn contract | [`0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0`](https://explorer-test.qday.info/address/0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0) (source verified) |
 | Receipt contract | [`0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa`](https://explorer-test.qday.info/address/0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa) (source verified) |
