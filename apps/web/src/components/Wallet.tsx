@@ -12,10 +12,24 @@ export function ConnectChoices() {
   const w = useWallet();
   return (
     <div className="stack" style={{ gap: 10 }}>
-      <button type="button" className="choice" onClick={w.connectBrowser} disabled={w.connecting}>
-        <b>{w.hasBrowserWallet ? "Connect browser wallet" : "Browser wallet (not found)"}</b>
-        <span>{w.hasBrowserWallet ? "MetaMask or any wallet in this browser. The Aevum testnet is added for you." : "Install MetaMask, or open this page inside your wallet app's browser."}</span>
-      </button>
+      {w.wallets.length > 0 ? (
+        // One button per installed wallet (EIP-6963), so the right extension opens even when several are installed.
+        w.wallets.map((x) => (
+          <button key={x.id} type="button" className="choice" onClick={() => w.connectBrowser(x.id)} disabled={w.connecting}>
+            <b style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {x.icon && <img src={x.icon} alt="" width={22} height={22} style={{ borderRadius: 5 }} />}
+              Connect {x.name}
+            </b>
+            <span>The Aevum testnet is added to your wallet for you.</span>
+          </button>
+        ))
+      ) : (
+        <button type="button" className="choice" onClick={() => w.connectBrowser()} disabled={w.connecting}>
+          <b>{w.hasBrowserWallet ? "Connect browser wallet" : "Browser wallet (not found)"}</b>
+          <span>{w.hasBrowserWallet ? "MetaMask or any wallet in this browser. The Aevum testnet is added for you." : "Install MetaMask, or open this page inside your wallet app's browser."}</span>
+        </button>
+      )}
+      {w.connecting && w.hint && <Notice kind="warn">{w.hint}</Notice>}
       <button type="button" className="choice" onClick={w.connectDemo}>
         <b>Use a demo wallet</b>
         <span>A throwaway testnet wallet made in this browser. No install. Fund it from the faucet.</span>
