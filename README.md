@@ -17,7 +17,7 @@ judge, no arbiter, no support ticket. *You pay, and the key turns.*
 | Network | QDay Aevum Testnet, chain ID 44005 |
 | Keyturn contract | [`0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0`](https://explorer-test.qday.info/address/0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0) (source verified) |
 | Receipt contract | [`0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa`](https://explorer-test.qday.info/address/0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa) (source verified) |
-| Deployed from | commit [`f01300c`](https://github.com/Edcode-bot/keyturn/commit/f01300c4c32b13410b3d5887a936e3c444219d24) (contracts unchanged since) |
+| Deployed from | commit [`91bcdc9`](https://github.com/Edcode-bot/keyturn/commit/91bcdc9e8aab8470ded7f98e0dcad56e63fdf18c) (contracts unchanged since) |
 | Challenge | Aevum Builder Challenge #1 (QDay, DoraHacks). Tracks: Decentralized Payments, Digital Ownership, Native AI Assistants |
 | Licence | MIT |
 

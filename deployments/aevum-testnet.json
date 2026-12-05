@@ -3,7 +3,7 @@
   "chainId": 44005,
   "explorer": "https://explorer-test.qday.info",
   "deployedAt": "2026-12-02",
-  "sourceCommit": "f01300c",
+  "sourceCommit": "91bcdc9",
   "contracts": {
     "Keyturn": "0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0",
     "KeyturnReceipt": "0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa",
