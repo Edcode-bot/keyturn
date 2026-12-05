@@ -28,3 +28,9 @@ contracts/demo-out/
 
 .vercel
 .env*
+
+# Private working notes and the demo-video project (kept locally, not published)
+HANDOFF.md
+PLAN.md
+docs/SUBMISSION.md
+video/

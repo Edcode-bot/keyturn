@@ -132,21 +132,21 @@ key: the AI app brings its own model. Setup is in the README, under "AI agents (
 
 ## Part 2 — Testing run (about 30–40 minutes)
 
-Do it in this order: each step sets up the next. Use a desktop browser with MetaMask, on the test wallet
-`0x255f…69c4` only. Tick each box and note anything odd.
+Do it in this order: each step sets up the next. Use a desktop browser with MetaMask and a **test wallet
+only**. Tick each box and note anything odd.
 
 ### A. Setup (5 min)
 
 - [ ] In MetaMask, import the tUSD8 token so you can see it: **Import tokens** →
       `0x456569838f1d43009A91ebA4263147Afd7233483` (6 decimals).
-- [ ] Check you have at least **0.05 tQDAY** and **0.60 tUSD8**. (You had about 0.40 and 2.00 on 3 Dec.)
+- [ ] Check you have at least **0.05 tQDAY** and **0.60 tUSD8** (faucet: https://faucet.qday.info).
 - [ ] Open https://keyturn-five.vercel.app. **Expect:** the home page with the example receipt card on the right.
 
 ### B. Connect (2 min)
 
 - [ ] **Connect wallet → Connect browser wallet.** Approve MetaMask's connect request, then "add network"
       and "switch network" if asked.
-      **Expect:** the header shows `0x255f…69c4` and your tUSD8 balance with a green dot.
+      **Expect:** the header shows your short address and tUSD8 balance with a green dot.
 - [ ] Click your address. **Expect:** full address, tUSD8 and tQDAY balances, Disconnect button.
 
 ### C. Catch a cheating seller (5 min, costs 0.05, you end up 0.05 *ahead*)
@@ -221,12 +221,9 @@ Do it in this order: each step sets up the next. Use a desktop browser with Meta
 
 ## Part 3 — Reporting a problem
 
-For each problem, send me:
+For each problem, note:
 
 1. The step letter and box (e.g. "C, third box").
 2. What you did and what you expected.
 3. What actually happened, with a **screenshot**, and the order number if there was one.
 4. If MetaMask showed an error, its exact text.
-
-When everything passes, tell me, and I'll remove the "not yet tried" line from the README and prepare the
-DoraHacks submission text.

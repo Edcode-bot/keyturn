@@ -13,6 +13,7 @@ judge, no arbiter, no support ticket. *You pay, and the key turns.*
 | | |
 |---|---|
 | **Live site** | **https://keyturn-five.vercel.app** |
+| **Demo video** | **https://youtu.be/0GDMvgmwjXc** (2:44) |
 | Network | QDay Aevum Testnet, chain ID 44005 |
 | Keyturn contract | [`0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0`](https://explorer-test.qday.info/address/0xBd2C782E7EC480Cd836955d970e3AB595A1A8Cd0) (source verified) |
 | Receipt contract | [`0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa`](https://explorer-test.qday.info/address/0x05c97B81D2C6eb85916C89E9c46651193A1BFdBa) (source verified) |
@@ -104,7 +105,6 @@ flowchart LR
 | [`apps/web/`](apps/web) | Next.js site, plus the same seller service as route handlers under `/api/seller` |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Exact formats: cipher, Merkle trees, offer, lifecycle, HTTP interface |
 | [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md) | Every page explained, plus a step-by-step testing run |
-| [`video/`](video) | Source of the demo video (Remotion) |
 | [`deployments/`](deployments/aevum-testnet.json) | Addresses, parameters and transaction hashes |
 
 **Technologies:** Solidity 0.8.24, Foundry, OpenZeppelin Contracts 5.1 (ERC-721, EIP-712, SafeERC20,
@@ -390,8 +390,6 @@ The live MCP suite spends test funds and expects a 0.10 / 0.12 tUSD8 limit; see 
   Merkle proofs), which are considered quantum-resistant. Wallet and offer signatures are standard
   ECDSA today.
 - **Gasless payment** is in the contract and tested, but the site has no relayer yet.
-- **Not yet tried by us:** MetaMask in a desktop browser, and the Sell and Agents forms sending real
-  transactions from the site. The contract functions behind them are covered by the tests above.
 - **Demo wallet.** The site's "demo wallet" keeps a throwaway testnet key in browser storage. It exists
   to make the demo easy and would not ship on a mainnet build.
 
